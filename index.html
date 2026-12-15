@@ -28,12 +28,16 @@
         />
       </symbol>
     </svg>
-    <main>
-      <canvas
+    <main data-view="intro">
+      <div id="landscape"></div>
+      <canvas id="sky" aria-hidden="true"></canvas>
+      <canvas id="model" aria-hidden="true"></canvas>
+      <div
         id="scene"
+        role="application"
         tabindex="0"
-        aria-label="Interactive Christmas tree. Drag or use left and right arrow keys to rotate. Tap or press Enter to play a chime."
-      ></canvas>
+        aria-label="Interactive Christmas tree. Drag horizontally to rotate and vertically to climb. Use arrow keys to explore. Tap or press Enter to play a chime."
+      ></div>
       <header>
         <div class="brand"><img src="/snowflake.svg" alt="" />Noël</div>
         <div class="tools">
@@ -47,19 +51,42 @@
           </button>
         </div>
       </header>
-      <section class="greeting">
-        <h1>
-          <svg class="shine" aria-hidden="true" viewBox="0 0 60 60">
-            <path d="M37 9Q38 32 53 33Q38 34 37 57Q36 34 21 33Q36 32 37 9" />
+      <nav class="stops" aria-label="Tree views">
+        <button aria-label="Gifts" title="Gifts">
+          <svg viewBox="0 0 24 24">
             <path
-              d="M14 0Q15 12 23 13Q15 14 14 26Q13 14 5 13Q13 12 14 0M10 37Q10 45 16 45Q10 45 10 54Q10 45 4 45Q10 45 10 37"
-            /></svg
-          >Merry<br /><em>Christmas</em>
-        </h1>
-        <button id="make" class="primary">
+              d="M3 12v9h18v-9M2 8h20v4H2zM12 8v13M12 8C12 3 7 1 5.7 3.8 4 7.3 8.5 8 12 8ZM12 8c0-5 5-7 6.3-4.2C20 7.3 15.5 8 12 8Z"
+            />
+          </svg>
+        </button>
+        <button aria-label="Ornaments" title="Ornaments">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="14" r="8" />
+            <path d="M9.5 6V3h5v3M12 3V1M5 11c3 0 9 6 13 7M7 8c4 1 8 5 13 6" />
+          </svg>
+        </button>
+        <button aria-label="Star" title="Star">
+          <svg viewBox="0 0 24 24">
+            <path d="m12 2.2 3.2 6.6 7.2 1-5.2 5.1 1.2 7.1L12 18.6 5.6 22l1.2-7.1-5.2-5.1 7.2-1z" />
+          </svg>
+        </button>
+        <button aria-label="Full tree" title="Full tree">
+          <svg viewBox="0 0 24 24"><path d="M12 1 6 9h3l-5 6h4l-5 5h18l-5-5h4l-5-6h3zM12 20v3" /></svg>
+        </button>
+      </nav>
+      <h1 class="greeting"><span>Merry</span> <em>Christmas</em></h1>
+      <div class="action">
+        <button id="make" class="primary" hidden>
           <svg><use href="#spark" /></svg><span>Make a wish</span>
         </button>
-      </section>
+        <button id="skip">
+          <span>Skip intro</span>
+          <svg viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9-12 6 6-6 6" /></svg>
+        </button>
+        <div class="hint">
+          <svg><use href="#rotate" /></svg>Drag to rotate
+        </div>
+      </div>
       <div class="palette" role="group" aria-labelledby="lights">
         <span id="lights">Tree lights</span>
         <div class="choices">
@@ -69,10 +96,10 @@
           <button aria-pressed="false" aria-label="Emerald green" title="Emerald green"></button>
         </div>
       </div>
-      <div class="hint">
-        <svg><use href="#rotate" /></svg>Drag to rotate
-      </div>
       <div class="controls">
+        <button id="replay" class="icon circle" title="Replay intro" aria-label="Replay intro">
+          <svg viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 .35 6M4 4v6h6" /></svg>
+        </button>
         <button id="motion" class="icon circle" title="Pause animation" aria-label="Pause animation">
           <svg viewBox="0 0 24 24"><path d="M9 6v12m6-12v12" /></svg>
         </button>
@@ -113,11 +140,14 @@
       </button>
       <img src="/snowflake.svg" alt="" />
       <h2 id="guide-title">Explore Noël</h2>
-      <p>Drag the tree or use the arrow keys to turn it. Choose a color to change the lights.</p>
+      <p>
+        Drag sideways to turn the tree. Scroll or swipe vertically to travel between the gifts and the
+        star. You can also use the arrow keys or the four view buttons.
+      </p>
       <p>
         Turn on sound and tap the tree to play the chimes. Try different heights for different notes.
       </p>
-      <p>Make a wish and watch it travel to the star.</p>
+      <p>Tap a present or the star for a surprise. Choose the full tree to make a wish.</p>
       <button class="primary close">Back to the tree</button>
     </dialog>
     <script type="module" src="/src/main.js"></script>

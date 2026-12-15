@@ -100,21 +100,23 @@ export function createFallback(canvas, data) {
   const layers = Array.from({ length: 44 }, () => ({ branches: [], balls: [], lights: [] }))
   let lastPalette, tiles
 
-  return function draw({ w, h, dpr, cx, cy, unit }, angle, palette, moving) {
+  return function draw({ w, h, dpr, cx, cy, unit, pitch }, angle, palette, moving) {
     const key = palette.join()
     if (key !== lastPalette) {
       tiles = sprites(palette)
       lastPalette = key
     }
-    if (moving) dpr = Math.min(dpr, 570 / unit)
+    if (moving) dpr = Math.min(dpr, Math.sqrt(500000 / (w * h)))
     const scale = unit * dpr
     if (canvas.width !== Math.round(w * dpr)) canvas.width = Math.round(w * dpr)
     if (canvas.height !== Math.round(h * dpr)) canvas.height = Math.round(h * dpr)
     ctx.resetTransform()
-    ctx.imageSmoothingEnabled = !moving
+    ctx.imageSmoothingEnabled = true
     ctx.clearRect(0, 0, canvas.width, canvas.height)
     ctx.translate(cx * dpr, cy * dpr)
     ctx.scale(scale, scale)
+    const sy = Math.sin(pitch),
+      cz = Math.cos(pitch)
     const s = Math.sin(angle),
       c = Math.cos(angle)
     // Bucket projected positions by depth so near branches hide far lights.
@@ -124,7 +126,7 @@ export function createFallback(canvas, data) {
       for (let i = 0; i < values.length; i += stride * step) {
         const x = name === 'ground' ? values[i] : values[i] * c + values[i + 2] * s
         const z = name === 'ground' ? values[i + 2] : values[i + 2] * c - values[i] * s
-        const y = z * 0.106 - values[i + 1] * 0.994
+        const y = z * sy - values[i + 1] * cz
         if (z < 0 && Math.abs(x) < 0.3 * (1 + y) && y < -0.1) continue
         const layer = layers[Math.max(0, Math.min(43, Math.floor(22 + 40 * z)))]
         if (name === 'fir') layer.branches.push(i, x, y)
@@ -141,7 +143,7 @@ export function createFallback(canvas, data) {
       for (let j = 0; j < a.length; j += 3) {
         const i = a[j]
         const dx = fir[i + 3] * c + fir[i + 5] * s
-        const dy = (fir[i + 5] * c - fir[i + 3] * s) * 0.106 - fir[i + 4] * 0.994
+        const dy = (fir[i + 5] * c - fir[i + 3] * s) * sy - fir[i + 4] * cz
         ctx.setTransform(
           scale * dx,
           scale * dy,

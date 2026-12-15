@@ -1,16 +1,19 @@
+import { createGifts } from './gifts'
 import * as THREE from 'three'
 import { foliage, points, halo } from './materials'
 
-export function createRenderer(canvas, context, data) {
+export function createRenderer(canvas, context, data, perspective) {
   const renderer = new THREE.WebGLRenderer({ canvas, context })
-  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10)
+  const camera = perspective
+    ? new THREE.PerspectiveCamera(42, 1, 0.05, 12)
+    : new THREE.OrthographicCamera(-0.8, 0.8, 1.2, -0.12, 0.05, 12)
   camera.position.z = 3
   const scene = new THREE.Scene()
   const tree = new THREE.Group()
   const tilt = new THREE.Group()
-  tilt.rotation.x = 0.106
   scene.add(tilt)
   tilt.add(tree)
+  if (perspective) tilt.add(createGifts())
   const uniforms = {
     spread: { value: 1 },
     unit: { value: 1 },
@@ -50,20 +53,24 @@ export function createRenderer(canvas, context, data) {
   haze.position.y = 0.46
   scene.add(star, pool, haze)
 
-  return ({ w, h, cx, cy, unit, dpr }, angle, palette, moving, slow) => {
-    camera.left = -cx / unit
-    camera.right = (w - cx) / unit
-    camera.top = cy / unit
-    camera.bottom = (cy - h) / unit
-    camera.updateProjectionMatrix()
+  return ({ w, h, cy, unit, dpr, pitch, distance }, angle, palette, moving, slow) => {
+    if (perspective) {
+      camera.position.set(0, (cy - h / 2) / unit, distance)
+      camera.fov = (2 * Math.atan(h / (2 * unit * distance)) * 180) / Math.PI
+      camera.aspect = w / h
+      camera.updateProjectionMatrix()
+    }
+    tilt.rotation.x = pitch
     const lite = moving && slow
-    if (moving) dpr = Math.min(dpr, (lite ? 410 : 780) / unit)
+    // Keep the drawing buffer stable during flight, even when the zoom
+    // changes by several times its original scale.
+    if (moving && perspective) dpr = Math.min(dpr, Math.sqrt((lite ? 420000 : 2250000) / (w * h)))
     sprigs.geometry.instanceCount = Math.floor(data.fir.length / 8 / (lite ? 2 : 1))
     for (const mesh of [lights, ribbon]) {
       const count = mesh.geometry.attributes.position.count
       mesh.geometry.setDrawRange(0, Math.floor(count / (lite ? stride : 1)))
     }
-    uniforms.spread.value = lite ? 1.7 : 1
+    uniforms.spread.value = lite ? 1.44 : 1
     const width = Math.round(w * dpr),
       height = Math.round(h * dpr)
     if (canvas.width !== width || canvas.height !== height) renderer.setSize(width, height, false)

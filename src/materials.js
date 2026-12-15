@@ -95,8 +95,9 @@ const pointVertex = `
   varying vec4 vInfo;
   varying float power;
   void main() {
-    float size = info.x * unit;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);
+    float size = info.x * unit;
+    if (projectionMatrix[2].w != 0.) size *= cameraPosition.z / gl_Position.w;
     vInfo = info;
     #ifdef BAUBLE
       gl_PointSize = size;

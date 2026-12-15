@@ -1,3 +1,4 @@
+import { project, smooth } from './camera'
 import { randomSource } from './tree'
 
 function sprite(stops, flare = false) {
@@ -96,28 +97,51 @@ export function createEffects(canvas, lights) {
     wish = -1,
     lastX,
     lastY
-  function frame({ w, h, cx, cy, unit, dpr }, angle, dt) {
+  function frame(view, angle, dt) {
+    const { w, h, cx, cy, unit, dpr, base, altitude, lift, reveal } = view
     elapsed += dt
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.clearRect(0, 0, w, h)
     ctx.globalCompositeOperation = 'lighter'
-    const s = Math.sin(angle),
-      c = Math.cos(angle)
     for (const [x, y, z, size, , phase] of glints) {
-      const depth = z * c - x * s
-      if (depth < 0) continue
-      const sx = cx + unit * (x * c + z * s)
-      const sy = cy - unit * (y * 0.9944 - depth * 0.1058)
+      const [sx, sy, k, depth] = project(view, x, y, z, angle)
+      if (depth < 0 || y < 0.12 || sx < 0 || sx > w || sy < 0 || sy > h) continue
       const intensity = (0.5 + 0.5 * Math.sin(elapsed * (1.4 + phase * 0.21) + phase * 37)) ** 8
       const wave = wish < 0 ? 0 : Math.exp(-(((wish * 0.647 - y) * 9) ** 2))
-      const power = intensity + wave * 1.6
+      const power = intensity + wave * 1.6 + Math.exp(-(((lift - y) * 17) ** 2)) * (1 - reveal) * 0.5
       if (power < 0.04) continue
-      draw(glow, sx, sy, unit * size * 16, power * 0.3)
+      draw(glow, sx, sy, unit * k * size * 16, power * 0.3)
       draw(sparkle, sx, sy, unit * size * (3 + power * 7), power * 0.83)
     }
     const starY = cy - unit * 1.035
     draw(glow, cx, starY, unit * 0.316, 0.13 + 0.07 * Math.sin(elapsed * 1.9))
 
+    // A pinpoint of light races along the 3D garland, disappearing
+    // behind the tree and reappearing around the next turn.
+    for (let i = 0; i < 5; i++) {
+      const head = (elapsed * 0.076 + i / 5) % 1
+      for (let j = 0; j < 38; j++) {
+        const t = head + 0.00057 * j
+        const a = 4.28 * Math.PI * 2 * t + 0.28 + 0.11 * Math.sin(9 * t)
+        const r = 0.448 * t ** 0.84 + 0.052 * (1 - t) + 0.225 * t ** 20
+        const y = 1 - 0.964 * t + 0.009 * t * Math.sin(2 * a + 0.7)
+        const [x, sy, k, z] = project(view, Math.sin(a) * r, y, Math.cos(a) * r, angle)
+        if (z < 0 || t > 0.976 || t < 0.055) continue
+        const alpha = smooth(0, 0.1, z) * (1 - j / 38)
+        draw(mote, x, sy, unit * k * 0.026, alpha * 0.45)
+        if (!j) {
+          draw(glow, x, sy, unit * 0.15, alpha * 0.47)
+          draw(sparkle, x, sy, unit * 0.095, alpha)
+        }
+      }
+    }
+
+    // Starlight blooms as the camera reaches the crown.
+    const bloom = smooth(0.91, 1, lift) * (1 - smooth(0, 0.64, reveal))
+    if (bloom > 0) {
+      draw(glow, cx, starY, unit * 0.59, bloom * 0.24)
+      draw(sparkle, cx, starY, unit * 0.315, bloom * 0.6)
+    }
     if (wish >= 0) {
       const t = wish / 1.6
       const x = cx + unit * 0.48 * (1 - t) * Math.sin(t * 16)
@@ -139,12 +163,12 @@ export function createEffects(canvas, lights) {
         particles.splice(i, 1)
         continue
       }
-      const m = unit * (1 - Math.exp(-t * 3.1))
+      const m = base * (1 - Math.exp(-t * 3.1))
       draw(
         p.flare ? sparkle : mote,
         p.x + p.vx * m,
-        p.y + p.vy * m + unit * 0.075 * p.age ** 2,
-        unit * p.size * (1 - t * 0.58) * (p.flare ? 2 : 1),
+        p.y + p.vy * m + base * 0.075 * p.age ** 2,
+        base * p.size * (1 - t * 0.58) * (p.flare ? 2 : 1),
         1 - t * t,
       )
     }
@@ -152,14 +176,18 @@ export function createEffects(canvas, lights) {
     const count = Math.min(flakes.length, Math.round((w * h) / 1780))
     for (let i = 0; i < count; i++) {
       const { x, y, z, offset, brightness } = flakes[i]
-      const dx = unit * (0.035 * Math.sin(elapsed * 0.5 + offset) - 0.015 * elapsed * (0.62 + z))
+      const dx = base * (0.035 * Math.sin(elapsed * 0.5 + offset) - 0.015 * elapsed * (0.62 + z))
       const px = (((x * w + dx) % w) + w) % w
-      const py = (y * h + elapsed * unit * (0.019 + 0.061 * z + 0.012 * brightness)) % h
+      const py =
+        (y * h +
+          altitude * h * (0.38 + 0.66 * z) +
+          elapsed * base * (0.026 + 0.061 * z + 0.012 * brightness)) %
+        h
       draw(
         snow,
         px,
         py,
-        Math.max(1.7, (0.003 + z * z * 0.018) * unit),
+        Math.max(1.9, (0.003 + z * z * 0.022) * base * (1.45 - 0.45 * reveal)),
         (0.17 + 0.62 * brightness) * (1 - 0.73 * z),
       )
     }
