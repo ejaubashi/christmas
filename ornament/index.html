@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#030c14" />
+    <link rel="icon" href="/snowflake.svg" />
+    <link rel="stylesheet" href="./style.css" />
+    <meta
+      name="description"
+      content="Turn a glass Christmas ornament, stir the snow and fly into a tiny village under the northern lights."
+    />
+    <title>Noël · The Midnight Village</title>
+  </head>
+  <body>
+    <main>
+      <div
+        id="focus"
+        tabindex="0"
+        role="application"
+        aria-label="Drag horizontally or use the arrow keys to turn the ornament. Press Enter to visit the village, Space to light the star, Escape to return."
+      >
+        <div id="poster" aria-hidden="true"></div>
+        <canvas id="model"></canvas>
+        <canvas id="air"></canvas>
+        <div id="suspension">
+          <div class="chain"></div>
+          <div class="ring"></div>
+          <div class="crown"></div>
+        </div>
+      </div>
+      <div class="shade"></div>
+      <header>
+        <a
+          class="brand"
+          href="../#tree"
+          title="Return to the Christmas tree"
+          aria-label="Return to the Noël Christmas tree"
+          ><svg class="back" viewBox="0 0 24 24"><path d="M13 5 6 12l7 7M7 12h14" /></svg
+          ><img src="/snowflake.svg" alt="" />Noël</a
+        >
+        <div class="actions">
+          <button id="sound" aria-label="Sound" aria-pressed="false">
+            <span class="eq"><i></i><i></i><i></i><i></i><i></i></span
+            ><span id="audioText">Sound off</span>
+          </button>
+          <button class="icon" id="pause" aria-label="Pause motion" title="Pause motion">
+            <svg viewBox="0 0 24 24"><path d="M9 6v12m6-12v12" /></svg>
+          </button>
+        </div>
+      </header>
+      <div class="visit">
+        <h1>The Midnight Village</h1>
+        <p id="error" hidden>Enable WebGL 2 to explore the village.</p>
+        <button id="enter">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M9.5 4c1.4 6.4 2.4 7.6 8.3 8.9-5.8 1.4-6.9 2.4-8.3 8.7C8.3 15.3 7 14.3 1.5 13c5.5-1.3 6.8-2.6 8-9Zm9-3v6m-3-3h6m-2 12v5M17 18.5h5"
+            /></svg
+          ><span>Enter the village</span>
+        </button>
+      </div>
+      <button class="tool" id="storm" aria-label="Shake the snow">
+        <img src="/snowflake.svg" alt="" /><span>Shake the snow</span>
+      </button>
+      <div class="hint">
+        <svg viewBox="0 0 32 22">
+          <path
+            d="M13 16C6 15.8 1 13.5 1 10.5 1 7.2 7.7 5 16 5s15 2.2 15 5.5c0 2.7-5.1 5.1-12 5.5m4-4-4.5 4 5 3.2"
+          /></svg
+        ><span>Drag to rotate</span>
+      </div>
+    </main>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

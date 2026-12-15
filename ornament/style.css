@@ -1,0 +1,401 @@
+@import '../src/transition.css';
+@import '@fontsource/cormorant-garamond/latin-500.css';
+@font-face {
+  font-family: Manrope;
+  src: url('@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+:root {
+  color: #fff7e8;
+  background: #020b14;
+  --edge: 4vw;
+  --gold: #ffdf9f;
+  font:
+    550 14px Manrope,
+    sans-serif;
+}
+body {
+  margin: 0;
+}
+main,
+#air,
+#focus,
+.shade {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+}
+main {
+  --r: min(43.9vw, 31.5vh);
+  --top: calc(44.5vh - var(--r));
+  background:
+    linear-gradient(#01061150, transparent 35%, transparent 55%, #01091af5),
+    url(./night.webp) center / cover;
+}
+#poster {
+  position: absolute;
+  left: 50%;
+  top: var(--top);
+  transform: translateX(-50%);
+  width: calc(2 * var(--r));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: url(./globe.webp) center / cover;
+}
+#focus {
+  cursor: grab;
+}
+#focus.static {
+  cursor: default;
+}
+.inside .hint svg {
+  display: none;
+}
+#focus:active {
+  cursor: grabbing;
+}
+#focus:focus-visible {
+  outline: 1px solid var(--gold);
+  outline-offset: -3px;
+}
+#model,
+#air {
+  position: absolute;
+  pointer-events: none;
+}
+#air {
+  width: 100%;
+  height: 100%;
+}
+.shade {
+  pointer-events: none;
+  background: linear-gradient(#01091475, transparent 16%, transparent 72%, #010916c9);
+}
+#suspension {
+  position: absolute;
+  top: var(--top);
+  left: 50%;
+  width: var(--r);
+  height: var(--r);
+  font-size: var(--r);
+  transform: translate(-50%, 0);
+  pointer-events: none;
+}
+#suspension > div {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.chain {
+  width: 0.012em;
+  min-width: 2px;
+  height: 100vh;
+  bottom: 1.215em;
+  background: repeating-linear-gradient(45deg, #79592b, #fff1bc 2px, #be803c 3px, #583316 5px);
+}
+.ring {
+  top: -0.241em;
+  width: 0.085em;
+  height: 0.11em;
+  border: 0.014em solid #ffc475;
+  box-shadow:
+    inset 0 0 6px #572512,
+    0 0 4px #4c2714;
+  border-radius: 50%;
+}
+.crown {
+  bottom: 0.973em;
+  height: 0.145em;
+  width: 0.294em;
+  background:
+    linear-gradient(
+      #a86616 0%,
+      #ffe4a0 6%,
+      #975616 13%,
+      #efb85d 18%,
+      #642c0e8a 27%,
+      transparent 55%,
+      #ffb74730 85%,
+      #875218bf
+    ),
+    repeating-linear-gradient(90deg, #815018, #f3b058 2%, #fff0b0 4%, #d89b37 5%, #8d501c 7%);
+  border-radius: 25% 25% 9% 9%;
+  box-shadow:
+    inset 4px 0 8px #2c130cc9,
+    inset -4px 0 8px #301200ab,
+    0 2px 6px #48250372;
+}
+header,
+.actions,
+.brand,
+button,
+.hint {
+  display: flex;
+  align-items: center;
+}
+header {
+  position: absolute;
+  top: max(4vh, env(safe-area-inset-top));
+  left: var(--edge);
+  right: var(--edge);
+  justify-content: space-between;
+  pointer-events: none;
+}
+.brand {
+  color: inherit;
+  text-decoration: none;
+  pointer-events: auto;
+  font:
+    500 42px/1 'Cormorant Garamond',
+    serif;
+  letter-spacing: -0.05em;
+  gap: 11px;
+  text-shadow: 0 2px 13px #000;
+}
+.brand img {
+  width: 38px;
+}
+.actions {
+  gap: 24px;
+  pointer-events: auto;
+}
+button {
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  gap: 10px;
+  padding: 0;
+  min-height: 44px;
+  text-shadow: 0 1px 5px #000;
+  transition:
+    color 0.25s,
+    transform 0.25s;
+}
+button:hover {
+  color: var(--gold);
+}
+svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon {
+  justify-content: center;
+  border: 1px solid #fff6;
+  width: 42px;
+  border-radius: 50%;
+  min-height: 42px;
+  background: #0115354d;
+}
+.eq {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.eq i {
+  height: 8px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--gold);
+}
+.eq i:nth-child(2) {
+  height: 15px;
+  animation-delay: -0.43s;
+}
+.eq i:nth-child(3) {
+  height: 21px;
+  animation-delay: -0.18s;
+}
+.eq i:nth-child(4) {
+  height: 13px;
+  animation-delay: -0.8s;
+}
+[aria-pressed='true'] i {
+  animation-name: sound;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+  animation-duration: 0.61s;
+}
+@keyframes sound {
+  to {
+    transform: scaleY(0.28);
+  }
+}
+.visit {
+  position: absolute;
+  bottom: max(4vh, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  pointer-events: none;
+}
+h1 {
+  font:
+    500 min(5.2vh, 5vw)/1 'Cormorant Garamond',
+    serif;
+  white-space: nowrap;
+  letter-spacing: -0.04em;
+  margin: 0 0 2.2vh;
+  text-shadow: 0 1px 22px #000;
+}
+#enter {
+  background: linear-gradient(112deg, #ffedc7, #efc583);
+  color: #141727;
+  font-weight: 700;
+  font-size: 15px;
+  text-shadow: none;
+  border-radius: 44px;
+  min-height: clamp(44px, 6.1vh, 56px);
+  padding: 0 27px;
+  box-shadow:
+    0 0 32px #ffa83c22,
+    inset 0 2px 1px #fff7;
+  pointer-events: auto;
+  white-space: nowrap;
+}
+#enter:hover {
+  transform: translateY(-2px);
+}
+.tool,
+.hint {
+  position: absolute;
+  bottom: 4vh;
+  gap: 9px;
+  font-size: 13px;
+  text-shadow: 0 1px 6px #000;
+}
+.tool {
+  right: var(--edge);
+}
+.tool img {
+  width: 22px;
+}
+.hint {
+  left: var(--edge);
+  min-height: 44px;
+  pointer-events: none;
+}
+.hint svg {
+  width: 29px;
+}
+.inside h1 {
+  display: none;
+}
+.inside #enter {
+  background: #04102acc;
+  color: #fff4d8;
+  border: 1px solid #fff9;
+  font-weight: 600;
+  box-shadow: none;
+}
+#error {
+  margin: 0;
+  white-space: nowrap;
+  line-height: 2.5;
+  text-align: center;
+}
+@media (max-aspect-ratio: 9/10) {
+  .brand {
+    font-size: 33px;
+    gap: 6px;
+  }
+  .brand img {
+    width: 30px;
+  }
+  .actions {
+    gap: 14px;
+  }
+  main {
+    --r: min(43.9vw, 27.8vh);
+    --top: calc(39.8vh - var(--r));
+    background-size:
+      cover,
+      175% 100%;
+  }
+  .hint,
+  .tool {
+    bottom: max(2vh, env(safe-area-inset-bottom));
+    font-size: 12px;
+  }
+  .visit {
+    bottom: max(10vh, calc(50vh - 57vw));
+  }
+  h1 {
+    font-size: 9.1vw;
+    margin: 0 0 2.3vh;
+  }
+  .inside .visit {
+    bottom: 11vh;
+  }
+}
+@media (max-height: 560px) {
+  h1 {
+    display: none;
+  }
+  .brand {
+    font-size: 30px;
+  }
+  .brand img {
+    width: 30px;
+  }
+  .tool span,
+  #audioText {
+    display: none;
+  }
+  .tool {
+    padding: 0 10px;
+  }
+  .actions {
+    gap: 12px;
+  }
+  #enter {
+    font-size: 13px;
+    padding: 0 18px;
+  }
+}
+
+@media (max-width: 600px) and (max-height: 560px) {
+  .hint {
+    display: none;
+  }
+}
+@media (min-aspect-ratio: 9/10) and (max-width: 620px) {
+  .tool span {
+    display: none;
+  }
+  .hint span {
+    display: none;
+  }
+}
+@media (max-width: 340px) {
+  #audioText {
+    display: none;
+  }
+  .hint,
+  .tool {
+    font-size: 11px;
+  }
+}
+[hidden] {
+  display: none;
+}
+#poster:not([hidden]),
+main:not(.inside) #poster[hidden] + #model {
+  view-transition-name: midnight-globe;
+}
+.back {
+  width: 20px;
+  color: var(--gold);
+  margin-right: 4px;
+}

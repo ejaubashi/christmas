@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
     "standalone": "node scripts/standalone.mjs",
+    "standalone:ornament": "node scripts/standalone.mjs --ornament",
     "test": "node --test"
   },
   "dependencies": {

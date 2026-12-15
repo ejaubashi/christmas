@@ -17,6 +17,7 @@ function onFrame(t, auto, view) {
   if (main.dataset.view !== state) main.dataset.view = state
   if (skip.hidden !== full) skip.hidden = full
   if (make.hidden === full) make.hidden = !full
+  main.classList.toggle('at-ornaments', !auto && Math.abs(t - stops[1]) < 0.055)
   const skipLabel = auto ? 'Skip intro' : 'Full tree'
   if (skip.firstElementChild.textContent !== skipLabel) skip.firstElementChild.textContent = skipLabel
   const nearest = stops.reduce((a, b) => (Math.abs(a - t) < Math.abs(b - t) ? a : b))
@@ -29,7 +30,15 @@ function onFrame(t, auto, view) {
   main.style.setProperty('--lift', view.altitude)
 }
 
+// Give the returning globe its destination while the tree renderer loads.
+const returning = location.hash === '#tree'
+if (returning) {
+  main.dataset.view = 'full'
+  skip.hidden = true
+  make.hidden = false
+}
 const scene = await createScene($('#model'), onFrame)
+if (returning) scene.seek(1, true)
 views.forEach(
   (button, i) =>
     (button.onclick = () => {
